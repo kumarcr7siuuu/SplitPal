@@ -1,6 +1,7 @@
 package com.example.version1sp.data
 
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
@@ -14,30 +15,77 @@ interface ApiService {
     @POST("auth/login")
     suspend fun login(@Body request: LoginRequest): LoginResponse
 
+    @POST("auth/refresh")
+    suspend fun refreshToken(@Body request: RefreshTokenRequest): LoginResponse
+
+    @GET("auth/validate")
+    suspend fun validateToken(): LoginResponse
+
     @GET("users/allGroups")
     suspend fun getUserGroups(): List<Group>
 
+    @GET("users/contacts")
+    suspend fun getContacts(): List<UserContact>
+
+    @GET("groups/allgroup")
+    suspend fun getAllGroupByUserId(): List<UserGroupInfo>
+
     // Groups
-    @POST("groups/{adminId}/newgroup")
-    suspend fun createGroup(
-        @Path("adminId") adminId: String,
-        @Body request: CreateGroupRequest
-    ): Group
+    @POST("groups/newgroup")
+    suspend fun createGroup(@Body request: CreateGroupRequest): Group
 
-    // Transactions
-    @GET("alltransac")
-    suspend fun getAllTransactions(): List<Transaction>
+    @GET("groups/{groupId}/members")
+    suspend fun getGroupMembers(
+        @Path("groupId") groupId: String
+    ): List<GroupMemberInfo>
 
-//    flatcardApi
-    @GET("users/involSplit")
-    suspend fun getDebts(@Query("id") userId: String): List<FlatCard>
+    /** Admin-only: remove a member from a group by phone number. */
+    @DELETE("groups/{groupId}/members/{phoneNumber}")
+    suspend fun kickMember(
+        @Path("groupId") groupId: String,
+        @Path("phoneNumber", encoded = true) phoneNumber: String
+    )
 
-    @POST("groupsActivity/transWhilePay")
-    suspend fun addTransactionWhilePaying(@Body request: GroupActivityWhilePaymentRequest): Transaction
+    // Transactions (Per Manual: /transaction/...)
+    @GET("transaction/{transactionId}")
+    suspend fun getTransactionDetails(@Path("transactionId") transactionId: String): TransactionDetailResponse
 
-    @retrofit2.http.PUT("groupsActivity/{transactionId}/updateSplit")
-    suspend fun updateSplit(
-        @Path("transactionId") transactionId: String,
-        @Body request: UpdateSplitRequest
-    ): retrofit2.Response<Unit>
+    @POST("transaction/create")
+    suspend fun createTransaction(@Body request: CreateTransactionRequest): TransactionModel
+
+    @retrofit2.http.PATCH("transaction/edit")
+    suspend fun editTransaction(@Body request: EditTransactionRequest): TransactionModel
+
+    @retrofit2.http.PATCH("transaction/split")
+    suspend fun editSplit(@Body request: EditSplitRequest): TransactionModel
+
+    // Timeline (Paginated chat/transaction history)
+    @GET("timeline/{targetUserId}")
+    suspend fun getTimeline(
+        @Path("targetUserId") targetUserId: String,
+        @Query("page") page: Int = 0,
+        @Query("size") size: Int = 20
+    ): PaginatedTimelineResponse
+
+    // Group Timeline (Chat history for a group)
+    @GET("timeline/group/{groupId}")
+    suspend fun getGroupTimeline(
+        @Path("groupId") groupId: String,
+        @Query("page") page: Int = 0,
+        @Query("size") size: Int = 20
+    ): PaginatedTimelineResponse
+
+    // GraphQL (Dashboard)
+    @POST("graphql")
+    suspend fun graphql(@Body request: GraphQLRequest): GraphQLResponse<DashboardData>
+
+    // GraphQL (Chat Timeline)
+    @POST("graphql")
+    suspend fun graphqlChat(@Body request: GraphQLRequest): GraphQLResponse<ChatTimeline>
+
+    /** Returns all unpaid splits for the authenticated user in the given group. */
+    @GET("transaction/group/{groupId}/dues")
+    suspend fun getGroupDues(
+        @Path("groupId") groupId: String
+    ): List<GroupDueItem>
 }

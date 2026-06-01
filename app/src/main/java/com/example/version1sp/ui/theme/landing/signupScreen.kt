@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.sp
 import com.example.version1sp.R
 import com.example.version1sp.ui.theme.PageIndicator
 import com.example.version1sp.MainViewModel
+import com.example.version1sp.ui.theme.LocalScale
 
 @Composable
 fun SignupBackground() {
@@ -37,31 +38,38 @@ fun SpliPalSignupScreen(
     onNavigateToLogin: () -> Unit = {}
 ) {
     // State for inputs
+    var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var confirmPassword by remember { mutableStateOf("") }
-    
-    // UI is in "Signup" mode
+    val s = LocalScale.current
     val isLogin = false
+
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.White)
+            .clickable(
+                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                indication = null
+            ) { focusManager.clearFocus() }
     ) {
         SignupBackground()
         
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .systemBarsPadding()
+                .imePadding()
                 .padding(horizontal = 22.dp)
-                .padding(top = 40.dp),
+                .padding(top = 40.dp, bottom = 24.dp),
             horizontalAlignment = Alignment.Start
         ) {
             // Title
             Text(
-                text = "SpliPal",
-                fontSize = 64.sp,
+                text = "SplitPal",
+                fontSize = (64 * s).sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.Black,
                 letterSpacing = 0.04.sp,
@@ -72,20 +80,20 @@ fun SpliPalSignupScreen(
             // Subtitle
             Text(
                 text = "Enjoy together , happy and share\nyour time with transaction .",
-                fontSize = 18.sp,
+                fontSize = (18 * s).sp,
                 color = Color.Gray,
-                lineHeight = 28.sp,
+                lineHeight = (28 * s).sp,
                 letterSpacing = -0.04.sp,
             )
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height((32 * s).dp))
 
             // Toggle Button (Login/Signup)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
-                    .clip(RoundedCornerShape(28.dp))
+                    .height((56 * s).dp)
+                    .clip(RoundedCornerShape((28 * s).dp))
                     .background(Color(0xFFE8E8E8)),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -94,157 +102,127 @@ fun SpliPalSignupScreen(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .clip(RoundedCornerShape(28.dp))
+                        .clip(RoundedCornerShape((28 * s).dp))
                         .clickable { onNavigateToLogin() }
                         .background(Color.Transparent)
                         .padding(horizontal = 24.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = "Login",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.Gray
-                    )
+                    Text(text = "Login", fontSize = (18 * s).sp, fontWeight = FontWeight.SemiBold, color = Color.Gray)
                 }
-
                 // Signup Button (Active)
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .clip(RoundedCornerShape(28.dp))
+                        .clip(RoundedCornerShape((28 * s).dp))
                         .background(Color(0xFF2C2C2C))
                         .padding(horizontal = 24.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = "Signup",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White
-                    )
+                    Text(text = "Signup", fontSize = (18 * s).sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height((24 * s).dp))
 
-            // Email Input
+            // Name Input
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text("Name.") },
+                modifier = Modifier.fillMaxWidth().height((70 * s).dp),
+                shape = RoundedCornerShape((16 * s).dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    unfocusedContainerColor = Color(0xFFF5F5F5), focusedContainerColor = Color(0xFFF5F5F5),
+                    unfocusedBorderColor = Color.Transparent, focusedBorderColor = Color(0xFF2C2C2C)
+                )
+            )
+            Spacer(modifier = Modifier.height((16 * s).dp))
             OutlinedTextField(
                 value = email,
                 onValueChange = { email = it },
-                label = { Text("Email.") },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(60.dp),
-                shape = RoundedCornerShape(16.dp),
+                label = { Text("Phone number.") },
+                modifier = Modifier.fillMaxWidth().height((70 * s).dp),
+                shape = RoundedCornerShape((16 * s).dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedContainerColor = Color(0xFFF5F5F5),
-                    focusedContainerColor = Color(0xFFF5F5F5),
-                    unfocusedBorderColor = Color.Transparent,
-                    focusedBorderColor = Color(0xFF2C2C2C)
+                    unfocusedContainerColor = Color(0xFFF5F5F5), focusedContainerColor = Color(0xFFF5F5F5),
+                    unfocusedBorderColor = Color.Transparent, focusedBorderColor = Color(0xFF2C2C2C)
                 )
             )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Password Input
+            Spacer(modifier = Modifier.height((16 * s).dp))
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
                 label = { Text("Password.") },
                 visualTransformation = PasswordVisualTransformation(),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(60.dp),
-                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth().height((70 * s).dp),
+                shape = RoundedCornerShape((16 * s).dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedContainerColor = Color(0xFFF5F5F5),
-                    focusedContainerColor = Color(0xFFF5F5F5),
-                    unfocusedBorderColor = Color.Transparent,
-                    focusedBorderColor = Color(0xFF2C2C2C)
-                )
-            )
-            
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Confirm Password Input (New)
-            OutlinedTextField(
-                value = confirmPassword,
-                onValueChange = { confirmPassword = it },
-                label = { Text("Confirm Password.") },
-                visualTransformation = PasswordVisualTransformation(),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(60.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedContainerColor = Color(0xFFF5F5F5),
-                    focusedContainerColor = Color(0xFFF5F5F5),
-                    unfocusedBorderColor = Color.Transparent,
-                    focusedBorderColor = Color(0xFF2C2C2C)
+                    unfocusedContainerColor = Color(0xFFF5F5F5), focusedContainerColor = Color(0xFFF5F5F5),
+                    unfocusedBorderColor = Color.Transparent, focusedBorderColor = Color(0xFF2C2C2C)
                 )
             )
 
             Spacer(modifier = Modifier.height(24.dp))
-
-            // "OR" divider
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                Divider(
-                    modifier = Modifier.weight(1f),
-                    color = Color.LightGray,
-                    thickness = 1.dp
-                )
-                Text(
-                    text = "or",
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    fontSize = 16.sp,
-                    color = Color.Gray
-                )
-                Divider(
-                    modifier = Modifier.weight(1f),
-                    color = Color.LightGray,
-                    thickness = 1.dp
-                )
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Signup with Google Button
-            Button(
-                onClick = { /* Handle Google signup */ },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                shape = RoundedCornerShape(28.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF2C2C2C)
-                )
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    // Placeholder for G icon
-                    Text(
-                        text = "G", 
-                        fontSize = 20.sp, 
-                        fontWeight = FontWeight.Bold, 
-                        color = Color.White,
-                        modifier = Modifier.padding(end = 12.dp)
-                    )
-                    Text(
-                        text = "Signup with Google",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White
-                    )
-                }
-            }
+//
+//            // "OR" divider
+//            Row(
+//                modifier = Modifier.fillMaxWidth(),
+//                verticalAlignment = Alignment.CenterVertically,
+//                horizontalArrangement = Arrangement.Center
+//            ) {
+//                Divider(
+//                    modifier = Modifier.weight(1f),
+//                    color = Color.LightGray,
+//                    thickness = 1.dp
+//                )
+//                Text(
+//                    text = "or",
+//                    modifier = Modifier.padding(horizontal = 16.dp),
+//                    fontSize = 16.sp,
+//                    color = Color.Gray
+//                )
+//                Divider(
+//                    modifier = Modifier.weight(1f),
+//                    color = Color.LightGray,
+//                    thickness = 1.dp
+//                )
+//            }
+//
+//            Spacer(modifier = Modifier.height(24.dp))
+//
+//            // Signup with Google Button
+//            Button(
+//                onClick = { /* Handle Google signup */ },
+//                modifier = Modifier
+//                    .fillMaxWidth()
+//                    .height(56.dp),
+//                shape = RoundedCornerShape(28.dp),
+//                colors = ButtonDefaults.buttonColors(
+//                    containerColor = Color(0xFF2C2C2C)
+//                )
+//            ) {
+//                Row(
+//                    verticalAlignment = Alignment.CenterVertically,
+//                    horizontalArrangement = Arrangement.Center
+//                ) {
+//                    // Placeholder for G icon
+//                    Text(
+//                        text = "G",
+//                        fontSize = 20.sp,
+//                        fontWeight = FontWeight.Bold,
+//                        color = Color.White,
+//                        modifier = Modifier.padding(end = 12.dp)
+//                    )
+//                    Text(
+//                        text = "Signup with Google",
+//                        fontSize = 18.sp,
+//                        fontWeight = FontWeight.SemiBold,
+//                        color = Color.White
+//                    )
+//                }
+//            }
 
             Spacer(modifier = Modifier.weight(1f))
             
@@ -253,32 +231,22 @@ fun SpliPalSignupScreen(
                  PageIndicator(3, 1) // Using 1 (second page) as this is likely the step after welcome? Or matching the image which shows dots.
             }
            
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height((12 * s).dp))
 
             // Signup Button
             Button(
-                onClick = { 
-                     // Handle signup logic
-                     if (password == confirmPassword && email.isNotEmpty() && password.isNotEmpty()) {
-                        viewModel?.signup(email, password, onSignupSuccess)
+                onClick = {
+                     if (email.isNotEmpty() && password.isNotEmpty()) {
+                        viewModel?.signup(name, email, password, onSignupSuccess)
                      }
+                    println("sign up button clicked")
                 },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(59.dp)
-                    .padding(bottom = 20.dp),
-                shape = RoundedCornerShape(28.dp),
+                modifier = Modifier.fillMaxWidth().height((59 * s).dp),
+                shape = RoundedCornerShape((28 * s).dp),
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 10.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF313234)
-                )
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF313234))
             ) {
-                 Text(
-                    text = "Signup",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color.White
-                )
+                Text(text = "Signup", fontSize = (18 * s).sp, fontWeight = FontWeight.SemiBold, color = Color.White)
             }
         }
     }

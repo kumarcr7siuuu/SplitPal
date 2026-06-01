@@ -9,8 +9,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding // Import padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -30,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.version1sp.R
 import com.example.version1sp.ui.theme.PageIndicator
+import com.example.version1sp.ui.theme.LocalScale
 
 // ... other imports
 
@@ -38,13 +40,14 @@ fun WelcomeBackground() {
     Image(
         painter = painterResource(R.drawable.bgvector),
         contentDescription = "bg_vector",
-        contentScale = ContentScale.None
-
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.fillMaxSize()
     )
 }
 
 @Composable
 fun WelcomeScreen(onStartClick: () -> Unit) {
+    val s = LocalScale.current
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -56,25 +59,26 @@ fun WelcomeScreen(onStartClick: () -> Unit) {
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
+                .systemBarsPadding()
                 .padding(horizontal = 32.dp)
-                .padding(bottom = 48.dp)
+                .padding(bottom = (48 * s).dp)
         ) {
 
             Text(
                 text = "Simple.Paperless.\nSecure.",
                 color = Color(0xFF313234),
-                fontSize = 32.sp,
+                fontSize = (32 * s).sp,
                 fontWeight = FontWeight.Bold,
-                lineHeight = 40.sp
+                lineHeight = (40 * s).sp
             )
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height((24 * s).dp))
 
             PageIndicator(
                 pageCount = 3,
                 currentPage = 0
             )
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height((32 * s).dp))
             StartButton(
                 text = "Start",
                 onClick = onStartClick
@@ -91,14 +95,15 @@ fun StartButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val s = LocalScale.current
     Box(modifier = modifier)
     {
         Button(
             onClick = onClick,
             modifier = Modifier
-                .height(69.dp)
+                .height((69 * s).dp)
                 .fillMaxWidth(),
-            shape = RoundedCornerShape(28.dp),
+            shape = RoundedCornerShape((28 * s).dp),
             elevation = ButtonDefaults.buttonElevation(defaultElevation = 10.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color(0xFF313234)
@@ -107,12 +112,10 @@ fun StartButton(
             Text(
                 text = text,
                 style = TextStyle(
-                    fontSize = 19.sp,
-                    lineHeight = 23.62.sp,
-//                    fontFamily = FontFamily(Font(R.font.sf_pro)),
+                    fontSize = (19 * s).sp,
+                    lineHeight = (23.62f * s).sp,
                     fontWeight = FontWeight(590),
                     color = Color(0xFFFFFFFF),
-
                     textAlign = TextAlign.Center,
                     letterSpacing = 0.38.sp,
                 )

@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import com.example.version1sp.ui.theme.LocalScale
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -54,57 +56,70 @@ data class TransactionUser(
     val initials: String
 )
 
-data class CardData(
-    val id: String,
-    val title: String,
-    val ownerName: String,
+data class HistoryItemData(
+    val payedTo: String,
+    val groupName: String,
     val amount: String,
-    val imageRes: Int
+    val isDebit: Boolean,
+    val time: String? = null  // ISO-8601 timestamp from backend e.g. "2025-03-21T18:47:26"
 )
 
 @Composable
-fun ActionButton() {
+fun ActionButton(
+    onPayContactClick: () -> Unit = {},
+    onScannerClick: () -> Unit = {}
+) {
+    val s = LocalScale.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(90.dp)
+            .height((96 * s).dp)
             .padding(horizontal = 15.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        ActionButtonItem(iconRes = R.drawable.scanner, description = "gr-scanner")
-        ActionButtonItem(iconRes = R.drawable.contact, description = "contact")
+        ActionButtonItem(
+            iconRes = R.drawable.scanner,
+            description = "gr-scanner",
+            onClick = onScannerClick
+        )
+        ActionButtonItem(
+            iconRes = R.drawable.contact,
+            description = "contact",
+            onClick = onPayContactClick
+        )
         ActionButtonItem(iconRes = R.drawable.bank, description = "bank")
         ActionButtonItem(iconRes = R.drawable.token, description = "token")
     }
 }
 
 @Composable
-fun ActionButtonItem(iconRes: Int, description: String) {
+fun ActionButtonItem(iconRes: Int, description: String, onClick: () -> Unit = {}) {
+    val s = LocalScale.current
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
-                .height(66.dp)
-                .width(66.dp)
-                .background(Color(0xFF313234), shape = RoundedCornerShape(17.dp))
-                .clickable { /* Handle click */ },
+                .height((72 * s).dp)
+                .width((72 * s).dp)
+                .background(androidx.compose.material3.MaterialTheme.colorScheme.primary, shape = RoundedCornerShape((17 * s).dp))
+                .clickable { onClick() },
             contentAlignment = Alignment.Center
         ) {
             Image(
                 contentDescription = description,
                 painter = painterResource(iconRes),
-                modifier = Modifier.size(26.dp)
+                modifier = Modifier.size((26 * s).dp)
             )
         }
         Box(
             Modifier
-                .height(36.dp)
-                .width(60.dp)
+                .height((36 * s).dp)
+                .width((60 * s).dp)
         ) {
             Text(
                 text = description,
-                fontSize = 14.sp,
+                fontSize = (17 * s).sp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.Black,
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -115,71 +130,8 @@ fun ActionButtonItem(iconRes: Int, description: String) {
 }
 
 @Composable
-fun Demo(
-    cardList: List<FlatCardModel> = emptyList(),
-    groupList: List<GroupData> = emptyList(),
-    recentTransactions: List<TransactionUser> = emptyList(),
-    onAddGroupClick: () -> Unit = {},
-    onGroupClick: (GroupData) -> Unit = {},
-    onTransactionClick: (TransactionUser) -> Unit = {}
-) {
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 4.dp)
-    ) {
-        item {
-            Spacer(modifier = Modifier.height(48.dp))
-
-            // Header with Profile and Actions
-            HeaderSection()
-
-            Spacer(modifier = Modifier.height(26.dp))
-
-            // Cards Section
-            if (cardList.isNotEmpty()) {
-                val scrollState = rememberScrollState()
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 6.dp)
-                        .height(156.dp)
-                        .horizontalScroll(scrollState),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    cardList.forEach { card ->
-                        FlatCard(cardData = card)
-                    }
-                }
-                Spacer(modifier = Modifier.height(31.dp))
-            }
-
-            ActionButton()
-
-            Spacer(modifier = Modifier.height(28.dp))
-
-            GroupSection(
-                groups = groupList,
-                onAddClick = onAddGroupClick,
-                onGroupClick = onGroupClick
-            )
-
-            Spacer(modifier = Modifier.height(40.dp))
-
-            RecentTransactionSection(
-                transactions = recentTransactions.take(4), // Only 4 recent transactions
-                onTransactionClick = onTransactionClick
-            )
-
-            Spacer(modifier = Modifier.height(40.dp))
-
-            History()
-        }
-    }
-}
-
-@Composable
-fun HeaderSection() {
+fun HeaderSection(onSettingsClick: () -> Unit = {}) {
+    val s = LocalScale.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -189,51 +141,51 @@ fun HeaderSection() {
     ) {
         Box(
             modifier = Modifier
-                .size(56.dp)
+                .size((56 * s).dp)
                 .clip(CircleShape)
-                .background(Color(0xFFE0E0E0))
+                .background(androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant)
                 .clickable { /* Handle profile click */ },
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = "Ku",
-                color = Color.Black,
-                fontSize = 18.sp,
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = (18 * s).sp,
                 fontWeight = FontWeight.Bold
             )
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy((12 * s).dp)) {
             Box(
                 modifier = Modifier
-                    .size(48.dp)
+                    .size((48 * s).dp)
                     .clip(CircleShape)
-                    .background(Color(0xFFFFE5E5))
+                    .background(androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant)
                     .clickable { /* Handle notifications */ },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.Notifications,
                     contentDescription = "Notifications",
-                    tint = Color.Black,
-                    modifier = Modifier.size(24.dp)
+                    tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size((24 * s).dp)
                 )
             }
 
             Box(
                 modifier = Modifier
-                    .size(48.dp)
+                    .size((48 * s).dp)
                     .clip(CircleShape)
-                    .background(Color.White)
-                    .border(1.dp, Color(0xFFE0E0E0), CircleShape)
-                    .clickable { /* Handle settings */ },
+                    .background(androidx.compose.material3.MaterialTheme.colorScheme.surface)
+                    .border(1.dp, androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                    .clickable { onSettingsClick() },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.Settings,
                     contentDescription = "Settings",
-                    tint = Color.Black,
-                    modifier = Modifier.size(24.dp)
+                    tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size((24 * s).dp)
                 )
             }
         }
@@ -241,49 +193,51 @@ fun HeaderSection() {
 }
 
 @Composable
-fun FlatCard(cardData: FlatCardModel) {
+fun FlatCard(cardData: FlatCardModel, onClick: () -> Unit = {}) {
+    val s = LocalScale.current
     Column(
         modifier = Modifier
-            .height(156.dp)
-            .background(Color(0x79BEBEBF), RoundedCornerShape(24.dp))
-            .padding(start = 14.dp, bottom = 11.dp, top = 16.dp, end = 14.dp)
-            .clickable { /* Handle card click */ },
+            .height((156 * s).dp)
+            .background(androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape((24 * s).dp))
+            .clickable { onClick() }
+            .width((280 * s).dp)
+            .padding(start = (14 * s).dp, bottom = (11 * s).dp, top = (16 * s).dp, end = (14 * s).dp),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         Row(
-            Modifier.width(300.dp),
+            Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy((7 * s).dp)) {
                 Box(
                     modifier = Modifier
-                        .size(41.dp)
+                        .size((41 * s).dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF313234)),
+                        .background(androidx.compose.material3.MaterialTheme.colorScheme.primary),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-//                        heere we will use initials of the usern ame string
                         text = cardData.groupName.take(2),
-                        fontSize = 13.sp,
+                        fontSize = (13 * s).sp,
+                        letterSpacing = -0.5.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary
                     )
                 }
                 Column {
                     Text(
                         text = cardData.groupName,
-                        fontSize = 20.sp,
+                        fontSize = (20 * s).sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.Black,
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = cardData.paid_by,
-                        fontSize = 16.sp,
+                        fontSize = (16 * s).sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = Color.Gray,
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -291,22 +245,22 @@ fun FlatCard(cardData: FlatCardModel) {
             }
             Text(
                 text = cardData.owed_amount,
-                fontSize = 26.sp,
+                fontSize = (26 * s).sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.Black
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onBackground
             )
         }
 
         Box(
             Modifier
-                .height(70.dp)
-                .width(305.dp)
+                .height((70 * s).dp)
+                .fillMaxWidth()
                 .background(color = Color.Transparent)
         ) {
             Image(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(18.dp)),
+                    .clip(RoundedCornerShape((18 * s).dp)),
                 contentDescription = "Card image",
                 painter = painterResource(R.drawable.silversmiths),
                 contentScale = ContentScale.Crop
@@ -319,8 +273,10 @@ fun FlatCard(cardData: FlatCardModel) {
 fun GroupSection(
     groups: List<GroupData>,
     onAddClick: () -> Unit,
-    onGroupClick: (GroupData) -> Unit
+    onGroupClick: (GroupData) -> Unit,
+    onMoreClick: () -> Unit = {}
 ) {
+    val s = LocalScale.current
     Column(Modifier.padding(5.dp)) {
         Row(
             Modifier
@@ -330,14 +286,16 @@ fun GroupSection(
         ) {
             Text(
                 text = "Group",
-                fontSize = 28.sp,
+                letterSpacing = -0.5.sp,
+                fontSize = (28 * s).sp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.Black
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onBackground
             )
             Image(
                 contentDescription = "more_button",
                 painter = painterResource(R.drawable.more),
-                modifier = Modifier.clickable { /* Handle more click */ }
+                modifier = Modifier.clickable { onMoreClick() },
+                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(androidx.compose.material3.MaterialTheme.colorScheme.onBackground)
             )
         }
         Spacer(modifier = Modifier.height(14.dp))
@@ -373,34 +331,35 @@ fun GroupSection(
 
 @Composable
 fun GroupItem(group: GroupData, onClick: () -> Unit) {
+    val s = LocalScale.current
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.clickable(onClick = onClick)
     ) {
         Box(
             modifier = Modifier
-                .size(66.dp)
+                .size((72 * s).dp)
                 .clip(CircleShape)
-                .background(Color(0xFF313234)),
+                .background(androidx.compose.material3.MaterialTheme.colorScheme.primary),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = group.name.take(2),
-                fontSize = 20.sp,
+                fontSize = (20 * s).sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary
             )
         }
         Box(
             Modifier
-                .height(36.dp)
-                .width(60.dp)
+                .height((36 * s).dp)
+                .width((60 * s).dp)
         ) {
             Text(
                 text = group.name,
-                fontSize = 14.sp,
+                fontSize = (17 * s).sp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.Black,
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -412,20 +371,21 @@ fun GroupItem(group: GroupData, onClick: () -> Unit) {
 
 @Composable
 fun AddGroupButton(onClick: () -> Unit) {
+    val s = LocalScale.current
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
-                .size(66.dp)
+                .size((72 * s).dp)
                 .clip(CircleShape)
-                .border(width = 1.dp, color = Color.Black, shape = CircleShape)
+                .border(width = 1.dp, color = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant, shape = CircleShape)
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = "+",
-                fontSize = 26.sp,
+                fontSize = (29 * s).sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.Gray
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -434,8 +394,10 @@ fun AddGroupButton(onClick: () -> Unit) {
 @Composable
 fun RecentTransactionSection(
     transactions: List<TransactionUser>,
-    onTransactionClick: (TransactionUser) -> Unit
+    onTransactionClick: (TransactionUser) -> Unit,
+    onMoreClick: () -> Unit = {}
 ) {
+    val s = LocalScale.current
     Column(Modifier.padding(5.dp)) {
         Row(
             Modifier
@@ -444,15 +406,17 @@ fun RecentTransactionSection(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Recent transaction",
-                fontSize = 28.sp,
+                text = "Individuals",
+                letterSpacing = -0.5.sp,
+                fontSize = (28 * s).sp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.Black
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onBackground
             )
             Image(
                 contentDescription = "more_button",
                 painter = painterResource(R.drawable.more),
-                modifier = Modifier.clickable { /* Handle more click */ }
+                modifier = Modifier.clickable { onMoreClick() },
+                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(androidx.compose.material3.MaterialTheme.colorScheme.onBackground)
             )
         }
         Spacer(modifier = Modifier.height(14.dp))
@@ -465,7 +429,7 @@ fun RecentTransactionSection(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "No recent transactions",
+                    text = "No recent contacts",
                     fontSize = 16.sp,
                     color = Color.Gray,
                     fontWeight = FontWeight.Normal
@@ -475,8 +439,8 @@ fun RecentTransactionSection(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 15.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
+                    .padding(horizontal = (9 * s).dp),
+                horizontalArrangement = Arrangement.spacedBy((29 * s).dp)
             ) {
                 transactions.forEach { user ->
                     TransactionItem(
@@ -491,34 +455,35 @@ fun RecentTransactionSection(
 
 @Composable
 fun TransactionItem(user: TransactionUser, onClick: () -> Unit) {
+    val s = LocalScale.current
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.clickable(onClick = onClick)
     ) {
         Box(
             modifier = Modifier
-                .size(66.dp)
+                .size((72 * s).dp)
                 .clip(CircleShape)
-                .background(Color(0xFF313234)),
+                .background(androidx.compose.material3.MaterialTheme.colorScheme.primary),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = user.initials,
-                fontSize = 20.sp,
+                fontSize = (20 * s).sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary
             )
         }
         Box(
             Modifier
-                .height(36.dp)
-                .width(60.dp)
+                .height((36 * s).dp)
+                .width((60 * s).dp)
         ) {
             Text(
                 text = user.name,
-                fontSize = 14.sp,
+                fontSize = (17 * s).sp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.Black,
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -529,7 +494,110 @@ fun TransactionItem(user: TransactionUser, onClick: () -> Unit) {
 }
 
 @Composable
-fun History() {
+fun Demo(
+    cardList: List<FlatCardModel> = emptyList(),
+    groupList: List<GroupData> = emptyList(),
+    recentTransactions: List<TransactionUser> = emptyList(),
+    historyList: List<HistoryItemData> = emptyList(),
+    onAddGroupClick: () -> Unit = {},
+    onGroupClick: (GroupData) -> Unit = {},
+    onTransactionClick: (TransactionUser) -> Unit = {},
+    onCardClick: (String) -> Unit = {},
+    onSettingsClick: () -> Unit = {},
+    onPayContactClick: () -> Unit = {},
+    onScannerClick: () -> Unit = {},
+    onSeeAllGroupsClick: () -> Unit = {},
+    onSeeAllPeopleClick: () -> Unit = {}
+) {
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .padding(horizontal = 4.dp)
+    ) {
+        item {
+            Spacer(modifier = Modifier.height(48.dp))
+
+            // Header with Profile and Actions
+            HeaderSection(onSettingsClick = onSettingsClick)
+
+            Spacer(modifier = Modifier.height(26.dp))
+
+            // Cards Section
+            if (cardList.isNotEmpty()) {
+                val scrollState = rememberScrollState()
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 6.dp)
+                        .height(156.dp)
+                        .horizontalScroll(scrollState),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    cardList.forEach { card ->
+                        FlatCard(cardData = card, onClick = { onCardClick(card.id) })
+                    }
+                }
+                Spacer(modifier = Modifier.height(31.dp))
+            }
+
+            ActionButton(
+                onPayContactClick = onPayContactClick,
+                onScannerClick = onScannerClick
+            )
+
+            Spacer(modifier = Modifier.height(28.dp))
+
+            GroupSection(
+                groups = groupList,
+                onAddClick = onAddGroupClick,
+                onGroupClick = onGroupClick,
+                onMoreClick = onSeeAllGroupsClick
+            )
+
+            Spacer(modifier = Modifier.height(40.dp))
+
+            RecentTransactionSection(
+                transactions = recentTransactions.take(4), // Keep dash limit
+                onTransactionClick = onTransactionClick,
+                onMoreClick = onSeeAllPeopleClick
+            )
+
+            Spacer(modifier = Modifier.height(40.dp))
+
+            History(historyList = historyList)
+            
+            Spacer(modifier = Modifier.height(80.dp)) // Bottom padding
+        }
+    }
+}
+
+// ... (Other sections unchanged) ...
+
+@Composable
+fun History(historyList: List<HistoryItemData>) {
+    // Helper: parse timestamp and get a display label like "Today", "Yesterday", or "21 Mar"
+    fun dateLabel(isoTime: String?): String {
+        if (isoTime == null) return "Unknown"
+        return try {
+            val dt = java.time.LocalDateTime.parse(
+                isoTime.substringBefore(".").replace(" ", "T")
+            )
+            val today = java.time.LocalDate.now()
+            val txDate = dt.toLocalDate()
+            when {
+                txDate == today -> "Today"
+                txDate == today.minusDays(1) -> "Yesterday"
+                else -> txDate.format(java.time.format.DateTimeFormatter.ofPattern("d MMM"))
+            }
+        } catch (e: Exception) {
+            "Unknown"
+        }
+    }
+
+    // Group items by their date label, preserving order
+    val grouped = historyList.groupBy { dateLabel(it.time) }
+
     Column(Modifier.padding(5.dp)) {
         Row(
             Modifier
@@ -540,122 +608,192 @@ fun History() {
             Text(
                 text = "History",
                 fontSize = 28.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = Color.Black
+                fontWeight = FontWeight.Bold,
+                letterSpacing = -0.5.sp,
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onBackground
             )
             Image(
                 contentDescription = "more_button",
                 painter = painterResource(R.drawable.more),
-                modifier = Modifier.clickable { /* Handle more click */ }
+                modifier = Modifier.clickable { /* Handle more click */ },
+                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(androidx.compose.material3.MaterialTheme.colorScheme.onBackground)
             )
         }
+        Spacer(modifier = Modifier.height(14.dp))
+        
+        if (historyList.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(100.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "No transaction history",
+                    fontSize = 16.sp,
+                    color = Color.Gray
+                )
+            }
+        } else {
+            Column(
+                modifier = Modifier.padding(horizontal = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                grouped.forEach { (label, items) ->
+                    // Date group header
+                    Text(
+                        text = label,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 12.dp, bottom = 2.dp)
+                    )
+                    items.forEach { item ->
+                        HistoryItem(item)
+                    }
+                }
+            }
+        }
     }
-    Spacer(modifier = Modifier.height(14.dp))
 }
 
 @Composable
-fun SpliPalApp(viewModel: com.example.version1sp.MainViewModel) {
-    val groups = viewModel.groups
-    val debts = viewModel.debts
-
-    val transactions = viewModel.transactions
-
-    // Map Domain Objects to UI Models
-    val uiGroups = groups.map { group ->
-        GroupData(
-            id = group.id ?: "",
-            name = group.name
+fun HistoryItem(item: HistoryItemData) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+//            .background(Color.White, RoundedCornerShape(12.dp))
+            .padding(12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(62.dp)
+                    .clip(CircleShape)
+                    .background(androidx.compose.material3.MaterialTheme.colorScheme.primary),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = item.payedTo.take(2).uppercase(),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp,
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Column {
+                Text(
+                    text = item.payedTo,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 17.sp,
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.onBackground
+                )
+                Text(
+                    text = item.groupName,
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 14.sp
+                )
+            }
+        }
+        Text(
+            text = "${if (item.isDebit) "-" else "+"}₹${item.amount}",
+            fontWeight = FontWeight.Bold,
+            fontSize = 16.sp,
+            color = if (item.isDebit) Color.Red else Color(0xFF00C853)
         )
     }
+}
 
-    val uiCards = debts.map { debt ->
-        FlatCardModel(
-            id = debt.id,
-            groupName = debt.groupName,
-            paid_by = debt.paid_by,
-            owed_amount = debt.owed_amount.toString()
-        )
+@Composable
+fun SpliPalApp(
+    viewModel: com.example.version1sp.MainViewModel,
+    onSettingsClick: () -> Unit = {},
+    onAddGroupClick: () -> Unit = {},
+    onGroupClick: (groupId: String, groupName: String) -> Unit = { _, _ -> },
+    onPayContactClick: () -> Unit = {},
+    onScannerClick: () -> Unit = {},
+    onTransactionClick: (TransactionUser) -> Unit = {},
+    onCardClick: (String) -> Unit = {},
+    onSeeAllGroupsClick: () -> Unit = {},
+    onSeeAllPeopleClick: () -> Unit = {}
+) {
+    // Automatically fetch dashboard data when this screen is displayed
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        viewModel.fetchDashboard()
     }
 
-    // Map Transactions
-    val uiTransactions = transactions.map { trans ->
-        TransactionUser(
-            id = trans.id ?: "",
-            // Use real userName if available, otherwise fallback
-            name = trans.userName ?: "User ${trans.userId.take(5)}...", 
-            initials = (trans.userName?.take(2) ?: trans.userId.take(2)).uppercase()
-        )
+    val dashboard = viewModel.dashboardData
+
+    // Map GraphQL data to UI Models — memoized so they don't re-allocate on every recomposition
+    val uiGroups = androidx.compose.runtime.remember(dashboard) {
+        dashboard?.groupList?.map { group ->
+            GroupData(
+                id = group.id ?: "",
+                name = group.name ?: ""
+            )
+        } ?: emptyList()
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-//        Image(
-//            painter = painterResource(R.drawable.dasvec),
-//            contentDescription = "bg_vector",
-//            contentScale = ContentScale.None,
-//            modifier = Modifier.fillMaxSize()
-//        )
-        Box(modifier = Modifier.fillMaxSize().background(Color(0xFFEFEFEF)))
+    val uiCards = androidx.compose.runtime.remember(dashboard) {
+        dashboard?.flatcardList?.map { card ->
+            FlatCardModel(
+                id = card.transactionId,
+                groupName = card.groupName ?: "",
+                paid_by = card.initiatorName,
+                owed_amount = card.amount.toString()
+            )
+        } ?: emptyList()
+    }
+
+    val uiTransactions = androidx.compose.runtime.remember(dashboard) {
+        dashboard?.individuals?.mapIndexed { index, individual ->
+            TransactionUser(
+                id = individual.targetUser ?: index.toString(),
+                name = individual.targetUserName ?: "Unknown",
+                initials = (individual.targetUserName ?: "U").take(2).uppercase()
+            )
+        } ?: emptyList()
+    }
+    
+    val uiHistory = androidx.compose.runtime.remember(dashboard) {
+        dashboard?.recentTransaction?.map { transaction ->
+            HistoryItemData(
+                payedTo = transaction.payedToName ?: "Unknown",
+                groupName = transaction.groupName ?: "Personal",
+                amount = transaction.amount.toString(),
+                isDebit = transaction.status.name == "DEBITED",
+                time = transaction.time
+            )
+        } ?: emptyList()
+    }
+
+    val isDarkBg = androidx.compose.material3.MaterialTheme.colorScheme.background == Color(0xFF121212) || androidx.compose.material3.MaterialTheme.colorScheme.background == Color.Black
+    Box(modifier = Modifier.fillMaxSize().background(androidx.compose.material3.MaterialTheme.colorScheme.background)) {
+        if (!isDarkBg) {
+            Image(
+                painter = painterResource(R.drawable.login),
+                contentDescription = "bg_vector",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
         Demo(
             cardList = uiCards,
             groupList = uiGroups,
             recentTransactions = uiTransactions,
-            onAddGroupClick = { /* Handle add group */ },
-            onGroupClick = { group -> /* Handle group click */ },
-            onTransactionClick = { user -> /* Handle transaction click */ }
+            historyList = uiHistory,
+            onAddGroupClick = onAddGroupClick,
+            onGroupClick = { group -> onGroupClick(group.id, group.name) },
+            onTransactionClick = onTransactionClick,
+            onCardClick = onCardClick,
+            onSettingsClick = onSettingsClick,
+            onPayContactClick = onPayContactClick,
+            onScannerClick = onScannerClick,
+            onSeeAllGroupsClick = onSeeAllGroupsClick,
+            onSeeAllPeopleClick = onSeeAllPeopleClick
         )
-    }
+        }
 }
 
-// For testing empty states
-@Preview(showBackground = true, name = "Empty State")
-@Composable
-fun SpliPalAppEmpty() {
-    Box(modifier = Modifier.fillMaxSize()) {
-//        Image(
-//            painter = painterResource(R.drawable.dasvec),
-//            contentDescription = "bg_vector",
-//            contentScale = ContentScale.None,
-//            modifier = Modifier.fillMaxSize()
-//        )
-        Box(modifier = Modifier.fillMaxSize().background(Color(0xFFEFEFEF)))
-        Demo(
-            cardList = emptyList(),
-            groupList = emptyList(),
-            recentTransactions = emptyList()
-        )
-    }
-}
-
-@Preview(showBackground = true, name = "Dashboard Content")
-@Composable
-fun DashPreview() {
-    // Dummy Data
-    val dummyCards = listOf(
-        FlatCardModel(id = "1", groupName = "Trip to Goa", paid_by = "You", owed_amount = "$500"),
-        FlatCardModel(id = "2", groupName = "Home Rent", paid_by = "Alice", owed_amount = "$1200"),
-        FlatCardModel(id = "3", groupName = "Dinner", paid_by = "Bob", owed_amount = "$300")
-    )
-
-    val dummyGroups = listOf(
-        GroupData(id = "1", name = "Roommates"),
-        GroupData(id = "2", name = "Office Lunch"),
-        GroupData(id = "3", name = "Goa Trip"),
-        GroupData(id = "4", name = "Family")
-    )
-
-    val dummyTransactions = listOf(
-        TransactionUser(id = "1", name = "Alice Smith", initials = "AS"),
-        TransactionUser(id = "2", name = "Bob Jones", initials = "BJ"),
-        TransactionUser(id = "3", name = "Charlie Day", initials = "CD"),
-        TransactionUser(id = "4", name = "David Lee", initials = "DL")
-    )
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        Box(modifier = Modifier.fillMaxSize().background(Color(0xFFEFEFEF)))
-        Demo(
-            cardList = dummyCards,
-            groupList = dummyGroups,
-            recentTransactions = dummyTransactions
-        )
-    }
-}

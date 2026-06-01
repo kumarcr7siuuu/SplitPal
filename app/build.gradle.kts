@@ -2,7 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
-//    id("org.jetbrains.kotlin.plugin.serialization") version "1.9.20" // Or your project's Kotlin version
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -37,6 +37,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -67,4 +68,21 @@ dependencies {
     
     // Lifecycle ViewModel Compose
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.6.2")
+
+    // Encrypted SharedPreferences for secure token storage
+    implementation("androidx.security:security-crypto:1.1.0-alpha06")
+
+    // AndroidX Splash Screen API — keeps system splash until Compose is ready
+    implementation("androidx.core:core-splashscreen:1.0.1")
+
+    // Google Play Services Code Scanner (no camera permission needed)
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
+
+    // Room Database
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+
+    // Biometric Authentication
+    implementation(libs.androidx.biometric)
 }

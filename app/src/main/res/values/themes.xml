@@ -2,4 +2,14 @@
 <resources>
 
     <style name="Theme.Version1Sp" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- Splash theme using AndroidX SplashScreen API.
+         Keeps the dark system splash visible until Compose is rendered,
+         then transitions to the normal light activity theme. -->
+    <style name="Theme.Version1Sp.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenIconBackgroundColor">@color/splash_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo_padded</item>
+        <item name="postSplashScreenTheme">@style/Theme.Version1Sp</item>
+    </style>
+
 </resources>
